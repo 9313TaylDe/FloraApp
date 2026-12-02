@@ -1,7 +1,7 @@
-package com.example.floraapp.data.remote
+package com.example.floraapp.data
 
-import com.example.floraapp.data.remote.dto.PlantaDetalheDto
-import com.example.floraapp.data.remote.dto.PlantasResponseDto
+import com.example.floraapp.data.dto.PlantaDetalheDto
+import com.example.floraapp.data.dto.PlantasResponseDto
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
