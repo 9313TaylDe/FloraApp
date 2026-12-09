@@ -50,11 +50,11 @@ fun Profile_Screen(
 	
 	val primaryGreen = Color(0xFF2C5E3B)
 	val borderColor = Color(0xFFE0E0E0)
-	
+
 	Scaffold(
 		bottomBar = {
 			AppBottomBar(
-				currentRoute = Rotas.PROFILE,
+				atualRoute = Rotas.PROFILE,
 				onHome = onHome,
 				onFavorites = onFavorites,
 				onAdd = onAdd,
@@ -67,8 +67,8 @@ fun Profile_Screen(
 		Column(
 			modifier = Modifier
 				.fillMaxSize()
-				.padding(innerPadding) // 👈 importante
-				.padding(16.dp),
+				.padding(innerPadding)
+				.padding(20.dp),
 			horizontalAlignment = Alignment.CenterHorizontally
 		) {
 			

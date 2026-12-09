@@ -11,8 +11,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.floraapp.data.viewmodel.PlantViewModel
 import com.example.floraapp.repository.PlantaFactory
-import com.example.floraapp.repository.PlantaViewModel
 import com.example.floraapp.ui.screens.AddToScreen
 import com.example.floraapp.ui.screens.Details_Screen
 import com.example.floraapp.ui.screens.Favorite_Screen
@@ -30,7 +30,7 @@ class MainActivity : AppCompatActivity() {
 
             val appContainer = (application as FloraApplication).container
 
-            val viewmodel: PlantaViewModel = viewModel(
+            val viewmodel: PlantViewModel = viewModel(
                 factory = PlantaFactory(appContainer.plantaRepositoryDomain)
             )
 
@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
 
                 composable(Rotas.HOME) {
                     Home_Screen(
-                        plantaviewmodel = viewmodel,
+                        plantViewModel = viewmodel,
 
                         onDetails = { id ->
                             navController.navigate("${Rotas.DETAILS}/$id")
@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity() {
                         onBack = { navController.popBackStack() },
                         onSave = { add ->
                             lifecycleScope.launch {
-                                viewmodel.Inserir(plantasModel = add)
+                                viewmodel.inserPlant(plantasModel = add)
                             }
                             navController.navigate(Rotas.HOME)
                         }
@@ -90,6 +90,9 @@ class MainActivity : AppCompatActivity() {
                         onSobre = { navController.navigate(Rotas.SOBRE) },
                         onFavorites = { navController.navigate(Rotas.FAVORITES) },
                         onPerfil = { navController.navigate(Rotas.PROFILE) },
+                        onBack = {
+                            navController.popBackStack()
+                        },
                         plantaviewmodel = viewmodel
                     )
                 }
@@ -107,10 +110,9 @@ class MainActivity : AppCompatActivity() {
                         voltar = {
                             navController.popBackStack()
                         },
-                        onAddFavorito = {plantaFavoritada ->
-                            viewmodel.atualizarFavoritos(plantasModel = plantaFavoritada)
+                        onAddFavorito = { plantaFavoritada ->
+                            viewmodel.updateFavorites(plantasModel = plantaFavoritada)
                         },
-                        irparaFavorito = {},
                         irparaAtualizar = {
                             navController.navigate("add_screen/$id")
 
@@ -120,7 +122,7 @@ class MainActivity : AppCompatActivity() {
                 composable(Rotas.ADD_EDIT) { backStackEntry ->
                     val id = backStackEntry.arguments?.getString("id")?.toIntOrNull() ?: 0
 
-                    val produto by viewmodel.pegarPoriD(id).collectAsState(initial = null)
+                    val produto by viewmodel.getById(id).collectAsState(initial = null)
                     produto?.let {
 
                         AddToScreen(
@@ -130,7 +132,7 @@ class MainActivity : AppCompatActivity() {
                             },
                             onSave = { produtoAtualizado ->
 
-                                viewmodel.Atualizar(produtoAtualizado)
+                                viewmodel.updatePlant(produtoAtualizado)
 
                                 navController.popBackStack()
                             }

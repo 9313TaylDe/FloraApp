@@ -4,8 +4,10 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,15 +19,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +45,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -50,9 +63,7 @@ import com.example.floraapp.ui.colors.DarkGreen
 
 @Composable
 fun AddToScreen(
-    planta: PlantasModel
-
-    ? = null,
+    planta: PlantasModel? = null,
     onBack: () -> Unit,
     onSave: (PlantasModel) -> Unit
 ) {
@@ -99,22 +110,33 @@ fun AddToScreen(
             .padding(14.dp),
         topBar = {
             Row(
-                modifier = Modifier.padding(horizontal = 6.dp),
+                modifier = Modifier
+                    .padding(horizontal = 6.dp)
+                    .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.ArrowBackIosNew,
-                    contentDescription = "voltar para a tela home",
-                    modifier = Modifier.clickable { onBack() },
-
+                IconButton(
+                    shape = CircleShape,
+                    modifier = Modifier.background(
+                        Color.Gray.copy(0.1f),
+                        RoundedCornerShape(100.dp)
+                    ),
+                    onClick = onBack
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBackIosNew,
+                        contentDescription = "voltar para a tela home",
+                        tint = Color.Gray.copy(0.6f),
+                        modifier = Modifier
+                            .clip(CircleShape)
                     )
+                }
 
                 Text(
                     text = "Adicionar planta",
-                    modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     fontSize = 19.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(
@@ -150,17 +172,18 @@ fun AddToScreen(
                 else -> 19.sp
             }
 
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
                         horizontal = if (isTablet) 32.dp else 16.dp,
-                        vertical = 16.dp
+                        vertical = 34.dp
                     )
                     .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -217,69 +240,72 @@ fun AddToScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(64.dp))
 
                 Text(
                     text = "Nome da planta",
-                    fontSize = titleSize
+                    fontSize = titleSize,
+                    fontWeight = FontWeight.Normal,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(modifier = Modifier.height(6.dp))
 
                 TextField(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        errorTextColor = Color.Red
+                    ),
                     value = nomePlanta,
                     onValueChange = { nomePlanta = it }
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
                     text = "Espécie",
-                    fontSize = titleSize
+                    fontSize = titleSize,
+                    fontWeight = FontWeight.Normal,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(modifier = Modifier.height(6.dp))
 
                 TextField(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        errorTextColor = Color.Red
+                    ),
                     value = familia,
                     onValueChange = { familia = it }
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
                     text = "Categoria",
-                    fontSize = titleSize
+                    fontSize = titleSize,
+                    fontWeight = FontWeight.Normal,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(modifier = Modifier.height(6.dp))
+
 
                 TextField(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        errorTextColor = Color.Red
+                    ),
                     value = categoria,
                     onValueChange = { categoria = it }
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = "Preço",
-                    fontSize = titleSize
-                )
-
-//                TextField(
-//                    modifier = Modifier.fillMaxWidth(),
-//                    value = favorito,
-//                    onValueChange = { favorito = it }
-//                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = "Observações",
-                    fontSize = titleSize
-                )
-
-//				TextField(
-//					modifier = Modifier.fillMaxWidth(),
-//					value = ,
-//					onValueChange = { descricao = it }
-//				)
 
                 Spacer(modifier = Modifier.height(24.dp))
 

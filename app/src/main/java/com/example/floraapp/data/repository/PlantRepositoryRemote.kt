@@ -2,7 +2,6 @@ package com.example.floraapp.data.repository
 
 import com.example.floraapp.BuildConfig
 import com.example.floraapp.data.dao.PlantaDao
-import com.example.floraapp.data.dto.PlantaDetalheDto
 import com.example.floraapp.data.mapper.toDomain
 import com.example.floraapp.data.mapper.toEntity
 import com.example.floraapp.data.remote.PlantasApiService
@@ -11,18 +10,36 @@ import com.example.floraapp.domain.repository.PlantaRepositoryDomain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class PLantaRepositoryRemot(
+class PlantRepositoryRemote(
     private val dao: PlantaDao, private val apiService: PlantasApiService
 ) : PlantaRepositoryDomain {
 
     val apiToken = BuildConfig.TREFLE_API_TOKEN
 
+    init {
+        println("TOKEN VAZIO: ${apiToken.isBlank()}")
+        println("TOKEN TAMANHO: ${apiToken.length}")
+    }
+
     override suspend fun getPlantsByApi(page: Int): List<PlantasModel> {
         val apiResponse = apiService.getPlants(token = apiToken, page = page)
 
-        return apiResponse.data.map { listplants ->
-            listplants.toDomain()
+        val plantas = apiResponse.data.map { dto ->
+            val plantasApi = dto.toDomain()
+            val existnte = dao.pegarPorTreledId(dto.id)
+
+            plantasApi.copy(
+                id = existnte?.id ?: 0,
+                favorite = existnte?.favorite ?: false,
+                isCustom = existnte?.isCustom ?: false
+            )
         }
+
+        plantas.forEach { planta ->
+            dao.inserir(planta.toEntity())
+        }
+
+        return plantas
     }
 
 

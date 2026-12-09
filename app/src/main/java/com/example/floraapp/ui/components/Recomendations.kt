@@ -1,6 +1,11 @@
+package com.example.floraapp.ui.components
+
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Eco
@@ -19,13 +25,16 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,16 +42,17 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.floraapp.R
 import com.example.floraapp.domain.model.PlantasModel
-import com.example.floraapp.ui.colors.iconsColor
 
 @Composable
 fun Recomendations(
     plantasModel: PlantasModel,
     irparaDetails: (Int) -> Unit,
-    onAddToFavorite: (PlantasModel) -> Unit
+    onAddToFavorite: (PlantasModel) -> Unit,
+    selecionado: Boolean = false,
+    onCardClick: (() -> Unit)? = null
 ) {
 
-
+    val context = LocalContext.current
     val imagemMODEL: Any = plantasModel.imageUrl?.takeIf { it.isNotEmpty() }?.let { Uri.parse(it) }
         ?: R.drawable.outline_local_florist_24
     val configuration = LocalConfiguration.current
@@ -73,10 +83,26 @@ fun Recomendations(
         modifier = Modifier
             .width(cardWidth)
             .padding(6.dp)
-            .clickable {
-                irparaDetails(plantasModel.id)
+            .then(
+                if (selecionado) {
+                    Modifier.border(
+                        2.dp,
+                        Color(0xFF2C5E3B),
+                        RoundedCornerShape(16.dp)
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .clickable(interactionSource = remember {
+                MutableInteractionSource()
+            }, indication = null) {
+                if (onCardClick != null) {
+                    onCardClick()
+                } else {
+                    irparaDetails(plantasModel.id)
+                }
             },
-        shape = RoundedCornerShape(16.dp)
     ) {
         Column {
             Box(
@@ -114,7 +140,7 @@ fun Recomendations(
                         modifier = Modifier.width(4.dp)
                     )
                     Text(
-                        text = plantasModel.genus?: "",
+                        text = plantasModel.genus ?: "",
                         color = Color.White,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -149,19 +175,39 @@ fun Recomendations(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = if (plantasModel.favorite)
-                            Icons.Default.Favorite
-                        else
-                            Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorito",
-                        tint = iconsColor,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clickable {
-                                onAddToFavorite(plantasModel)
-                            }
-                    )
+                    IconButton(
+                        onClick = {
+                            val novofavorito = !plantasModel.favorite
+                            onAddToFavorite(
+                                plantasModel.copy(
+                                    favorite = novofavorito
+                                )
+                            )
+                            Toast.makeText(
+                                context,
+                                if (novofavorito) {
+                                    "Adicionado aos favoritos"
+                                } else {
+                                    "Removido dos favoritos"
+                                },
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (plantasModel.favorite) Icons.Default.Favorite
+                            else
+                                Icons.Default.FavoriteBorder,
+                            contentDescription = "Favorito",
+                            tint = if (plantasModel.favorite) Color.Red else Color.Red,
+                            modifier = Modifier.border(
+                                width = if (plantasModel.favorite) 0.dp else 1.dp,
+                                color = if (plantasModel.favorite) Color.Transparent else Color.Transparent,
+                                shape =
+                                    CircleShape
+                            )
+                        )
+                    }
                 }
             }
         }

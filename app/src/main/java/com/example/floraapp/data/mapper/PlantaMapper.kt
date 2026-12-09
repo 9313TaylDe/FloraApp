@@ -6,35 +6,45 @@ import com.example.floraapp.domain.model.PlantasModel
 
 fun PlantasModel.toEntity(): Plantas {
     return Plantas(
+        id = id,
+        trefleId = trefleId,
         title = title,
-        trefleId = id,
-        genus = genus,
-        scientificName = scientificName,
-        imageUrl = imageUrl ?: "",
         family = family,
-        isCustom = false,
+        scientificName = scientificName,
+        genus = genus,
+        isCustom = isCustom,
         favorite = favorite,
-        id = id
+        imageUrl = imageUrl
     )
 }
-
 
 fun PlantaDto.toDomain(): PlantasModel {
     return PlantasModel(
+        id = id,
         trefleId = id,
-        favorite = false,
-        family = family, isCustom = false,
         title = commonName ?: scientificName,
-        imageUrl = imageUrl ?: "",
-        scientificName = scientificName, genus = genus,
-        description = "",
-        id = id
-
+        family = family,
+        favorite = false,
+        genus = genus,
+        isCustom = false,
+        imageUrl = imageUrl,
+        scientificName = scientificName,
+        description = ""
     )
 }
 
-fun Plantas.toDomain(): PlantasModel{
+fun Plantas.toDomain(): PlantasModel {
     return PlantasModel(
-        
+        id = id,
+        trefleId = trefleId,
+        favorite = favorite,
+        imageUrl = imageUrl,
+        isCustom = isCustom,
+        description = "",
+        scientificName = scientificName,
+        title = title,
+        genus = genus,
+        family = family
+
     )
 }

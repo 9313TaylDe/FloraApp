@@ -1,6 +1,4 @@
-package com.example.floraapp.data.remote.dto
-
-import com.example.floraapp.data.dto.PlantaDto
+package com.example.floraapp.data.dto
 
 data class PlantasResponseDto(
     val data: List<PlantaDto>,

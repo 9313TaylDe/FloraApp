@@ -11,15 +11,14 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun AppBottomBar(
-	currentRoute: String,
+	atualRoute:String,
 	onHome: () -> Unit,
 	onFavorites: () -> Unit,
 	onAdd: () -> Unit,
 	onSobre: () -> Unit,
 	onPerfil: () -> Unit
 ) {
-	
-	fun icon(rota: String) = when (rota) {
+	fun getIconRoute(rota: String) = when (rota) {
 		Rotas.HOME -> Icons.Default.Home
 		Rotas.FAVORITES -> Icons.Default.Favorite
 		Rotas.ADD -> Icons.Default.Add
@@ -27,11 +26,9 @@ fun AppBottomBar(
 		Rotas.PROFILE -> Icons.Default.Person
 		else -> Icons.Default.Home
 	}
-	
-	fun isSelected(rota: String): Boolean {
-		return currentRoute == rota || currentRoute.startsWith(rota)
-	}
-	
+
+
+
 	val items = listOf(
 		Rotas.HOME,
 		Rotas.FAVORITES,
@@ -39,16 +36,13 @@ fun AppBottomBar(
 		Rotas.SOBRE,
 		Rotas.PROFILE
 	)
-	
 	Row(
 		modifier = Modifier
 			.fillMaxWidth()
-			.padding(bottom = 16.dp),
+			.padding(bottom = 20.dp),
 		horizontalArrangement = Arrangement.SpaceBetween
 	) {
-		
 		items.forEach { rota ->
-			
 			val onClick = when (rota) {
 				Rotas.HOME -> onHome
 				Rotas.FAVORITES -> onFavorites
@@ -57,15 +51,15 @@ fun AppBottomBar(
 				Rotas.PROFILE -> onPerfil
 				else -> ({})
 			}
-			
-			val selected = isSelected(rota)
-			
+
+			val selected = atualRoute == rota
+
 			IconButton(onClick = onClick) {
 				Icon(
-					imageVector = icon(rota),
+					imageVector = getIconRoute(rota),
 					contentDescription = rota,
 					tint = if (selected)
-						Color(0xFF2C5E3B)
+						Color(0xFF2C5E3B) // Dark green (flora theme)
 					else
 						Color.Gray
 				)

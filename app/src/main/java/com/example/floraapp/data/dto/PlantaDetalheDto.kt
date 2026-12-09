@@ -1,4 +1,4 @@
-package com.example.floraapp.data.remote.dto
+package com.example.floraapp.data.dto
 
 import com.example.floraapp.data.dto.PlantaDto
 

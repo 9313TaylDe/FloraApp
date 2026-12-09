@@ -1,8 +1,7 @@
 package com.example.floraapp.ui.screens
 
-import Recomendations
+import com.example.floraapp.ui.components.Recomendations
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,9 +20,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Favorite
@@ -33,8 +30,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,40 +43,33 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import com.example.floraapp.R
+import com.example.floraapp.data.viewmodel.PlantViewModel
 import com.example.floraapp.domain.model.PlantasModel
-import com.example.floraapp.repository.PlantaViewModel
 
 @Composable
 fun Details_Screen(
     id: Int,
-    plantaViewModel: PlantaViewModel,
+    plantaViewModel: PlantViewModel,
     voltar: () -> Unit,
-    irparaFavorito: () -> Unit,
     onAddFavorito: (PlantasModel) -> Unit,
     irparaAtualizar: () -> Unit
 ) {
-    val message by plantaViewModel.message.collectAsState()
+    val message by plantaViewModel._message.collectAsState()
     val pegarTodosPlantas by plantaViewModel.pegarTodasAsPlantas.collectAsState()
-    val planta by plantaViewModel.pegarPoriD(id)
+    val planta by plantaViewModel.getById(id)
         .collectAsState(initial = null)
 
     val context = LocalContext.current
 
     LaunchedEffect(message) {
-        if (message.isNotEmpty()) {
-            Toast.makeText(
-                context,
-                message,
-                Toast.LENGTH_SHORT
-            ).show()
 
-            plantaViewModel.limparMessage()
-        }
+        plantaViewModel.cleanMessage()
     }
 
     if (planta == null) {
@@ -91,8 +81,6 @@ fun Details_Screen(
         }
         return
     }
-
-    val scrooll = rememberScrollState()
 
     val plantaAtual = planta!!
 
@@ -161,6 +149,151 @@ fun Details_Screen(
                             .fillMaxSize()
                             .padding(20.dp)
                     ) {
+
+                        Text(
+                            ("Nome: ${plantaAtual.title}"),
+                            fontSize = 28.sp
+                        )
+                        Spacer(Modifier.height(5.dp))
+
+                        Text(
+                            text = ("Nome cientifíco: ${plantaAtual.scientificName}"),
+                            fontSize = 17.sp
+                        )
+
+
+                        Text(
+                            text = ("Gênero: ${plantaAtual.genus ?: "desconhecido"}"),
+                            fontSize = 17.sp
+
+                        )
+                        Text(
+                            text = ("Familia: ${plantaAtual.family ?: "desconhecida"}"),
+                            fontSize = 18.sp
+
+                        )
+                       if(plantaAtual.favorite){
+                           Icon(
+                               modifier = Modifier.clickable {
+                                   onAddFavorito(
+                                       plantaAtual.copy(
+                                           favorite = !plantaAtual.favorite
+                                       )
+                                   )
+                               },
+                               imageVector = if (plantaAtual.favorite) {
+                                   Icons.Default.Favorite
+                               } else {
+                                   Icons.Default.FavoriteBorder
+                               },
+                               contentDescription = "Favoritar planta"
+                           )
+                       }else {
+                           ""
+                       }
+                        Spacer(Modifier.weight(1f))
+
+
+                        Text(
+                            "Sugestões", fontSize = 31.sp
+                        )
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(pegarTodosPlantas.take(10)) { planta ->
+                                Recomendations(
+                                    plantasModel = planta, irparaDetails = {},
+                                    onAddToFavorite = {}
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+
+
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DetailsScreenContent(
+    plantaAtual: PlantasModel,
+    plantas: List<PlantasModel>,
+    voltar: () -> Unit,
+    onAddFavorito: (PlantasModel) -> Unit,
+    irparaAtualizar: () -> Unit
+) {
+    Scaffold(
+        modifier = Modifier
+            .statusBarsPadding()
+            .padding(),
+    ) { paddingValues ->
+
+        Box(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                IconButton(
+                    onClick = voltar,
+                    modifier = Modifier
+                        .offset(x = 10.dp, y = 10.dp)
+                        .zIndex(10f)
+                        .align(Alignment.TopStart)
+                        .clip(RoundedCornerShape(100.dp)),
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBackIosNew,
+                        contentDescription = "Voltar para a tela home",
+                        tint = Color.Black.copy(alpha = 0.9f),
+                        modifier = Modifier
+                            .padding(14.dp)
+                            .size(29.dp)
+                    )
+                }
+                AsyncImage(
+                    model = plantaAtual.imageUrl,
+                    contentDescription = plantaAtual.title,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.55f),
+                    contentScale = ContentScale.Crop
+                )
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.58f)
+                        .align(Alignment.BottomCenter),
+                    shape = RoundedCornerShape(
+                        topStart = 32.dp,
+                        topEnd = 32.dp
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(20.dp)
+                    ) {
                         Text(
                             ("Nome: ${plantaAtual.title}"),
                             fontSize = 28.sp
@@ -190,9 +323,9 @@ fun Details_Screen(
                         LazyRow(
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            items(pegarTodosPlantas.take(10)) { planta ->
+                            items(plantas.take(10)) { planta ->
                                 Recomendations(
-                                    plantasModel = planta,
+                                    plantasModel = plantaAtual,
                                     irparaDetails = {},
                                     onAddToFavorite = {}
                                 )
@@ -204,40 +337,36 @@ fun Details_Screen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
 
-                            Button(
-                                onClick = {
-                                    onAddFavorito(
-                                        plantaAtual.copy(
-                                            favorite = !plantaAtual.favorite
-                                        )
-                                    )
-                                },
-                                modifier = Modifier.height(60.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (plantaAtual.favorite) {
-                                        Icons.Default.Favorite
-                                    } else {
-                                        Icons.Default.FavoriteBorder
-                                    },
-                                    contentDescription = "Favoritar planta"
-                                )
-                            }
-
                             Spacer(modifier = Modifier.width(10.dp))
-
-                            Button(
-                                onClick = {
-                                    irparaAtualizar()
-                                },
-                                modifier = Modifier.height(60.dp)
-                            ) {
-                                Text("Editar")
-                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun DetailsScreenPreview() {
+    val planta = PlantasModel(
+        id = 1,
+        trefleId = 123,
+        title = "Costela-de-Adão",
+        scientificName = "Monstera deliciosa",
+        family = "Araceae",
+        genus = "Monstera",
+        description = "Planta tropical ornamental.",
+        imageUrl = null,
+        favorite = false,
+        isCustom = false
+    )
+
+    DetailsScreenContent(
+        plantaAtual = planta,
+        plantas = listOf(planta),
+        voltar = {},
+        onAddFavorito = {},
+        irparaAtualizar = {}
+    )
 }

@@ -1,4 +1,4 @@
-package com.example.floraapp.data.remote.dto
+package com.example.floraapp.data.dto
 
 data class DataSetDto(
     val version: String,

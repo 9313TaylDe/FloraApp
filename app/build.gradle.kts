@@ -15,8 +15,12 @@ val localproperties = Properties().apply {
     }
 }
 
-val trefleApiToken = localproperties.getProperty("TREFLE_API_TOKEN") ?: ""
-
+val trefleApiToken = requireNotNull(
+    localproperties.getProperty("TREFLE_API_TOKEN")
+        ?.takeIf { it.isNotBlank() }
+) {
+    "TREFLE_API_TOKEN não encontrado no local.properties"
+}
 
 android {
     namespace = "com.example.floraapp"
